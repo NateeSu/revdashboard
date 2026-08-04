@@ -267,9 +267,6 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                 <TableHead className="text-right">EBITDA</TableHead>
               ) : null}
               {report.mode === "combined" ? (
-                <TableHead className="text-right">EBITDA Margin (%)</TableHead>
-              ) : null}
-              {report.mode === "combined" ? (
                 <TableHead className="text-right">กำไรสุทธิ</TableHead>
               ) : null}
             </TableRow>
@@ -323,13 +320,6 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                     >
                       {ebitda > 0 ? "+" : ""}
                       {displayMillion(row.ebitdaBaht)}
-                    </TableCell>
-                  ) : null}
-                  {report.mode === "combined" ? (
-                    <TableCell className="text-right font-mono tabular-nums">
-                      {row.ebitdaMarginPercent === null
-                        ? "—"
-                        : formatPercent(row.ebitdaMarginPercent)}
                     </TableCell>
                   ) : null}
                   {report.mode === "combined" ? (
