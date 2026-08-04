@@ -64,7 +64,7 @@ import { cn } from "@/lib/utils";
 const chartConfig = {
   revenue: { label: "รายได้", color: "var(--chart-2)" },
   expense: { label: "รายจ่าย", color: "var(--chart-4)" },
-  net: { label: "รายได้สุทธิ", color: "var(--chart-1)" },
+  net: { label: "กำไรสุทธิ", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
 function toMillion(value: string | null): number | null {
@@ -161,7 +161,7 @@ function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
       <CardHeader>
         <CardTitle>
           {report.mode === "combined"
-            ? "แนวโน้มรายได้ รายจ่าย และรายได้สุทธิ"
+            ? "แนวโน้มรายได้ รายจ่าย และกำไรสุทธิ"
             : "แนวโน้มรายจ่ายรายเดือน"}
         </CardTitle>
         <CardDescription>หน่วย: ล้านบาท · มกราคมถึงเดือนที่เลือก</CardDescription>
@@ -269,11 +269,15 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
               {report.mode === "combined" ? (
                 <TableHead className="text-right">EBITDA Margin (%)</TableHead>
               ) : null}
+              {report.mode === "combined" ? (
+                <TableHead className="text-right">กำไรสุทธิ</TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {report.rows.map((row) => {
               const ebitda = row.ebitdaBaht === null ? 0 : Number(row.ebitdaBaht);
+              const net = row.netBaht === null ? 0 : Number(row.netBaht);
               return (
                 <TableRow
                   key={row.key}
@@ -326,6 +330,18 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                       {row.ebitdaMarginPercent === null
                         ? "—"
                         : formatPercent(row.ebitdaMarginPercent)}
+                    </TableCell>
+                  ) : null}
+                  {report.mode === "combined" ? (
+                    <TableCell
+                      className={cn(
+                        "text-right font-mono font-semibold tabular-nums",
+                        net > 0 && "text-success",
+                        net < 0 && "text-destructive"
+                      )}
+                    >
+                      {net > 0 ? "+" : ""}
+                      {displayMillion(row.netBaht)}
                     </TableCell>
                   ) : null}
                 </TableRow>
@@ -500,7 +516,7 @@ export function IncomeExpenseReportView({
             />
             {mode === "combined" ? (
               <MetricCard
-                title="รายได้สุทธิ"
+                title="กำไรสุทธิ"
                 description="รายได้หักรายจ่าย"
                 value={displayMillion(report.totals.netBaht)}
                 icon={net !== null && net >= 0 ? ArrowUpRightIcon : ArrowDownRightIcon}
