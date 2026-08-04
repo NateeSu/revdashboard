@@ -17,9 +17,18 @@ function asJson(value: unknown): Json {
 }
 
 export function sanitizeFilename(filename: string): string {
+  // Supabase Storage object keys must be URL-safe ASCII. Keep the original
+  // filename in the import batch for display, but use a deterministic ASCII
+  // path segment for the object key (Thai filenames otherwise fail with
+  // `Invalid key` in production Storage).
   const cleaned = filename
+    .normalize("NFKD")
+    .replace(/[^\x00-\x7F]/g, "_")
     .replace(/[\\/:*?"<>|]/g, "_")
+    .replace(/[^A-Za-z0-9._-]/g, "_")
+    .replace(/_+/g, "_")
     .replace(/\.{2,}/g, ".")
+    .replace(/^[_\-.]+|[_\-.]+$/g, "")
     .trim();
   return (cleaned || "source.xlsx").slice(0, 180);
 }

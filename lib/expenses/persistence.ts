@@ -57,10 +57,17 @@ export async function persistExpenseImport(
 
   const { data: existing } = await supabase
     .from("expense_import_batches")
-    .select("id")
+    .select("id,status")
     .eq("pair_hash", result.pairHash)
     .maybeSingle();
-  if (existing) throw new DuplicateExpenseImportError(existing.id);
+  if (existing?.status === "failed") {
+    const { error: cleanupError } = await supabase.rpc("delete_unpublished_expense_import", {
+      p_batch_id: existing.id,
+    });
+    if (cleanupError) throw new Error(cleanupError.message);
+  } else if (existing) {
+    throw new DuplicateExpenseImportError(existing.id);
+  }
 
   const op1File = fileForDepartment(files, result, "อป.1");
   const op2File = fileForDepartment(files, result, "อป.2");
