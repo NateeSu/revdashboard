@@ -150,7 +150,7 @@ function PeriodStatus({ report }: { report: IncomeExpenseReport }) {
 
 function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
   const data = report.monthly.map((item) => ({
-      month: formatThaiMonthShort(Number(item.periodMonth.slice(5, 7))),
+    month: formatThaiMonthShort(Number(item.periodMonth.slice(5, 7))),
     revenue: toMillion(item.revenueBaht),
     expense: toMillion(item.expenseBaht),
     net: toMillion(item.netBaht),
@@ -264,16 +264,16 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
               ) : null}
               <TableHead className="text-right">รายจ่าย</TableHead>
               {report.mode === "combined" ? (
-                <TableHead className="text-right">รายได้สุทธิ</TableHead>
+                <TableHead className="text-right">EBITDA</TableHead>
               ) : null}
               {report.mode === "combined" ? (
-                <TableHead className="text-right">รายจ่าย/รายได้</TableHead>
+                <TableHead className="text-right">EBITDA Margin (%)</TableHead>
               ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {report.rows.map((row) => {
-              const net = row.netBaht === null ? 0 : Number(row.netBaht);
+              const ebitda = row.ebitdaBaht === null ? 0 : Number(row.ebitdaBaht);
               return (
                 <TableRow
                   key={row.key}
@@ -313,19 +313,19 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                     <TableCell
                       className={cn(
                         "text-right font-mono font-semibold tabular-nums",
-                        net > 0 && "text-success",
-                        net < 0 && "text-destructive"
+                        ebitda > 0 && "text-success",
+                        ebitda < 0 && "text-destructive"
                       )}
                     >
-                      {net > 0 ? "+" : ""}
-                      {displayMillion(row.netBaht)}
+                      {ebitda > 0 ? "+" : ""}
+                      {displayMillion(row.ebitdaBaht)}
                     </TableCell>
                   ) : null}
                   {report.mode === "combined" ? (
                     <TableCell className="text-right font-mono tabular-nums">
-                      {row.expenseToRevenuePercent === null
+                      {row.ebitdaMarginPercent === null
                         ? "—"
-                        : formatPercent(row.expenseToRevenuePercent)}
+                        : formatPercent(row.ebitdaMarginPercent)}
                     </TableCell>
                   ) : null}
                 </TableRow>

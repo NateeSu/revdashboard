@@ -55,6 +55,8 @@ describe("income-expense query", () => {
             expenseBaht: "60.00",
             netBaht: "40.00",
             expenseToRevenuePercent: "60.00",
+            ebitdaBaht: "55.00",
+            ebitdaMarginPercent: "55.00",
           },
         ],
         totals: {
@@ -62,13 +64,15 @@ describe("income-expense query", () => {
           expenseBaht: "60.00",
           netBaht: "40.00",
           expenseToRevenuePercent: "60.00",
+          ebitdaBaht: "55.00",
+          ebitdaMarginPercent: "55.00",
         },
       },
     });
 
     const result = await fetchIncomeExpenseReport(2026, 6, ["1"], "combined");
 
-    expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_income_expense_report", {
+    expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_income_expense_report_with_ebitda", {
       p_year: 2026,
       p_through_month: 6,
       p_expense_categories: ["1"],

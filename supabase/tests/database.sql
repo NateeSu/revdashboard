@@ -1,6 +1,6 @@
 begin;
 
-select plan(32);
+select plan(33);
 
 select has_table('public', 'import_batches', 'import_batches exists');
 select has_table('public', 'revenue_import_rows', 'revenue_import_rows exists');
@@ -53,6 +53,7 @@ select has_function('public', 'delete_unpublished_expense_import', array['uuid']
 select has_function('public', 'get_expense_available_years', array[]::text[], 'expense years RPC exists');
 select has_function('public', 'get_income_expense_available_years', array[]::text[], 'income expense years RPC exists');
 select has_function('public', 'get_income_expense_report', array['integer', 'integer', 'text[]', 'text'], 'income expense report RPC exists');
+select has_function('public', 'get_income_expense_report_with_ebitda', array['integer', 'integer', 'text[]', 'text'], 'EBITDA report RPC exists');
 
 select * from finish();
 rollback;

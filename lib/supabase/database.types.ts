@@ -270,6 +270,15 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_income_expense_report_with_ebitda: {
+        Args: {
+          p_year: number;
+          p_through_month?: number | null;
+          p_expense_categories?: string[];
+          p_mode?: string;
+        };
+        Returns: Json;
+      };
       get_available_years: {
         Args: Record<PropertyKey, never>;
         Returns: Array<{

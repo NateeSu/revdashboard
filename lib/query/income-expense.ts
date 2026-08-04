@@ -32,6 +32,8 @@ const reportRowSchema = z.object({
   expenseBaht: z.string(),
   netBaht: nullableMoney,
   expenseToRevenuePercent: nullableMoney,
+  ebitdaBaht: nullableMoney,
+  ebitdaMarginPercent: nullableMoney,
 });
 
 const metricSchema = z.object({
@@ -39,6 +41,8 @@ const metricSchema = z.object({
   expenseBaht: z.string(),
   netBaht: nullableMoney,
   expenseToRevenuePercent: nullableMoney,
+  ebitdaBaht: nullableMoney,
+  ebitdaMarginPercent: nullableMoney,
 });
 
 export const incomeExpenseReportSchema = z.object({
@@ -90,7 +94,7 @@ export async function fetchIncomeExpenseReport(
   signal?: AbortSignal
 ): Promise<IncomeExpenseReport> {
   const { data, error } = await createClient()
-    .rpc("get_income_expense_report", {
+    .rpc("get_income_expense_report_with_ebitda", {
       p_year: year,
       p_through_month: month,
       p_expense_categories: categories,
