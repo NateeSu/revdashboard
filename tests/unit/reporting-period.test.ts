@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatBuddhistYear,
+  formatThaiMonthShort,
   resolveReportingPeriod,
   resolveReportingPeriodFromSearch,
   type AvailableYear,
@@ -55,5 +56,17 @@ describe("reporting period", () => {
   it("formats Gregorian storage years as Buddhist years for the UI", () => {
     expect(formatBuddhistYear(2025)).toBe("พ.ศ. 2568");
     expect(formatBuddhistYear(2026)).toBe("พ.ศ. 2569");
+  });
+
+  it("formats Thai month labels using standard abbreviated names", () => {
+    expect([1, 2, 3, 4, 5, 6].map(formatThaiMonthShort)).toEqual([
+      "ม.ค.",
+      "ก.พ.",
+      "มี.ค.",
+      "เม.ย.",
+      "พ.ค.",
+      "มิ.ย.",
+    ]);
+    expect(() => formatThaiMonthShort(13)).toThrow(RangeError);
   });
 });

@@ -54,7 +54,11 @@ import {
   type IncomeExpenseReport,
 } from "@/lib/query/income-expense";
 import { formatMoney, formatPercent } from "@/lib/revenue/formatters";
-import { formatBuddhistYear, formatThaiMonthName } from "@/lib/revenue/reporting-period";
+import {
+  formatBuddhistYear,
+  formatThaiMonthName,
+  formatThaiMonthShort,
+} from "@/lib/revenue/reporting-period";
 import { cn } from "@/lib/utils";
 
 const chartConfig = {
@@ -146,7 +150,7 @@ function PeriodStatus({ report }: { report: IncomeExpenseReport }) {
 
 function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
   const data = report.monthly.map((item) => ({
-    month: formatThaiMonthName(report.reportYear, Number(item.periodMonth.slice(5, 7))).slice(0, 3),
+      month: formatThaiMonthShort(Number(item.periodMonth.slice(5, 7))),
     revenue: toMillion(item.revenueBaht),
     expense: toMillion(item.expenseBaht),
     net: toMillion(item.netBaht),

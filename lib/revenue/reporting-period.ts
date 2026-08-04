@@ -67,3 +67,25 @@ export function formatThaiMonthName(year: number, month: number): string {
     new Date(Date.UTC(year, month - 1, 1))
   );
 }
+
+const thaiMonthShortNames = [
+  "ม.ค.",
+  "ก.พ.",
+  "มี.ค.",
+  "เม.ย.",
+  "พ.ค.",
+  "มิ.ย.",
+  "ก.ค.",
+  "ส.ค.",
+  "ก.ย.",
+  "ต.ค.",
+  "พ.ย.",
+  "ธ.ค.",
+] as const;
+
+export function formatThaiMonthShort(month: number): string {
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new RangeError(`เดือนต้องอยู่ระหว่าง 1 ถึง 12: ${month}`);
+  }
+  return thaiMonthShortNames[month - 1];
+}
