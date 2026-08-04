@@ -7,7 +7,7 @@ import { DEFAULT_AUTHENTICATED_PATH } from "@/lib/auth/routes";
 import type { Database } from "@/lib/supabase/database.types";
 
 const protectedPrefixes = ["/dashboard", "/reports", "/explorer", "/upload", "/imports", "/backup"];
-const ownerOnlyPrefixes = ["/upload", "/imports", "/backup"];
+const ownerOnlyPrefixes = ["/upload", "/expense-upload", "/imports", "/backup"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

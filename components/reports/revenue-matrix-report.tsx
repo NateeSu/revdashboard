@@ -108,8 +108,8 @@ function ReportFilterGroup({
   onChange: (key: FilterKey, values: string[]) => void;
 }) {
   return (
-    <section className="rounded-lg border border-amber-300 bg-[#fbfbd7] p-3">
-      <h2 className="mb-3 text-sm font-medium text-slate-700">{title}</h2>
+    <section className="rounded-lg border bg-accent/55 p-3">
+      <h2 className="mb-3 text-sm font-medium text-accent-foreground">{title}</h2>
       <div
         className={
           configs.length === 3 ? "grid gap-3 lg:grid-cols-3" : "grid gap-3 lg:grid-cols-[1fr_1.3fr]"
@@ -392,7 +392,7 @@ export function RevenueMatrixReport({
         </div>
       </div>
 
-      <div className="min-w-0 space-y-4 rounded-xl bg-[#ecece5] p-4 sm:p-5">
+      <div className="min-w-0 space-y-4 rounded-xl border bg-muted/70 p-4 sm:p-5">
         <ReportFilterGroup
           title="ตั้งค่าบริการ"
           configs={serviceFacets}
@@ -431,9 +431,9 @@ export function RevenueMatrixReport({
         {report.isPending ? (
           <ReportTableSkeleton monthCount={month} />
         ) : report.data ? (
-          <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-400 bg-white shadow-sm">
+          <div className="min-w-0 max-w-full overflow-hidden rounded-xl border bg-card shadow-sm">
             {horizontalScroll.isOverflowing ? (
-              <div className="flex items-center justify-between gap-3 border-b border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">
+              <div className="flex items-center justify-between gap-3 border-b border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-foreground">
                 <span className="flex items-center gap-1.5">
                   <ChevronLeftIcon className="size-4" />
                   เลื่อนแนวนอนเพื่อดูรายได้แต่ละเดือนให้ครบ
@@ -480,8 +480,8 @@ export function RevenueMatrixReport({
                     <col className="w-40" />
                   </colgroup>
                   <thead>
-                    <tr className="bg-[#f7cc55]">
-                      <th className="bg-[#f7cc55] px-3 py-2 lg:sticky lg:left-0 lg:z-20" />
+                    <tr className="bg-primary text-primary-foreground">
+                      <th className="bg-primary px-3 py-2 lg:sticky lg:left-0 lg:z-20" />
                       <th
                         colSpan={report.data.months.length + 1}
                         className="px-3 py-2 text-right text-base font-semibold"
@@ -501,7 +501,7 @@ export function RevenueMatrixReport({
                           {period}
                         </th>
                       ))}
-                      <th className="border-l-2 border-amber-400 bg-amber-50 px-2 py-2 text-right font-bold lg:sticky lg:right-0 lg:z-20">
+                      <th className="border-l-2 border-primary/60 bg-primary/10 px-2 py-2 text-right font-bold lg:sticky lg:right-0 lg:z-20">
                         รายได้สะสม
                       </th>
                     </tr>
@@ -510,11 +510,11 @@ export function RevenueMatrixReport({
                     {report.data.rows.map((row, index) => (
                       <tr
                         key={row.sectionName}
-                        className={index % 2 === 0 ? "bg-[#f2f2f2]" : "bg-white"}
+                        className={index % 2 === 0 ? "bg-muted/60" : "bg-card"}
                       >
                         <td
                           className={`border-r border-border px-3 py-2 font-medium whitespace-normal lg:sticky lg:left-0 lg:z-10 ${
-                            index % 2 === 0 ? "bg-[#f2f2f2]" : "bg-white"
+                            index % 2 === 0 ? "bg-muted/60" : "bg-card"
                           }`}
                         >
                           {row.sectionName}
@@ -528,8 +528,8 @@ export function RevenueMatrixReport({
                           </td>
                         ))}
                         <td
-                          className={`border-l-2 border-amber-400 px-2 py-2 text-right font-bold whitespace-nowrap lg:sticky lg:right-0 lg:z-10 ${
-                            index % 2 === 0 ? "bg-[#fff7dc]" : "bg-[#fffbeb]"
+                          className={`border-l-2 border-primary/60 px-2 py-2 text-right font-bold whitespace-nowrap lg:sticky lg:right-0 lg:z-10 ${
+                            index % 2 === 0 ? "bg-primary/15" : "bg-primary/10"
                           }`}
                         >
                           {formatMoney(row.ytdRevenue)}
@@ -560,7 +560,7 @@ export function RevenueMatrixReport({
                           {formatMoney(report.data.totals.monthlyRevenue[period] ?? "0")}
                         </td>
                       ))}
-                      <td className="border-l-2 border-amber-400 bg-amber-50 px-2 py-2 text-right whitespace-nowrap lg:sticky lg:right-0 lg:z-20">
+                      <td className="border-l-2 border-primary/60 bg-primary/10 px-2 py-2 text-right whitespace-nowrap lg:sticky lg:right-0 lg:z-20">
                         {formatMoney(report.data.totals.ytdRevenue)}
                       </td>
                     </tr>
@@ -568,10 +568,10 @@ export function RevenueMatrixReport({
                 </table>
               </div>
               {horizontalScroll.canScrollLeft ? (
-                <div className="pointer-events-none absolute inset-y-0 left-0 z-30 w-8 bg-gradient-to-r from-slate-900/15 to-transparent" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 z-30 w-8 bg-gradient-to-r from-foreground/15 to-transparent" />
               ) : null}
               {horizontalScroll.canScrollRight ? (
-                <div className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 bg-gradient-to-l from-slate-900/15 to-transparent" />
+                <div className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 bg-gradient-to-l from-foreground/15 to-transparent" />
               ) : null}
             </div>
           </div>

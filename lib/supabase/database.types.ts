@@ -52,6 +52,57 @@ export type RevenueImportRow = {
   created_at: string;
 };
 
+export type ExpenseImportBatchRow = {
+  id: string;
+  owner_id: string;
+  pair_hash: string;
+  op1_filename: string;
+  op1_file_hash: string;
+  op1_file_size_bytes: number;
+  op1_storage_path: string | null;
+  op2_filename: string;
+  op2_file_hash: string;
+  op2_file_size_bytes: number;
+  op2_storage_path: string | null;
+  report_year: number;
+  report_end_month: string;
+  status: ImportStatus;
+  generated_expense_row_count: number;
+  blank_expense_cell_count: number;
+  negative_expense_cell_count: number;
+  negative_expense_amount: string;
+  current_month_expense: string;
+  ytd_expense: string;
+  monthly_totals: Json;
+  validation_summary: Json;
+  failure_message: string | null;
+  created_at: string;
+  validated_at: string | null;
+  published_at: string | null;
+  updated_at: string;
+};
+
+export type ExpenseImportRow = {
+  id: number;
+  batch_id: string;
+  owner_id: string;
+  source_department: "อป.1" | "อป.2";
+  source_sheet_name: string;
+  source_row_number: number;
+  source_column_number: number;
+  record_key: string;
+  period_month: string;
+  cost_center: string;
+  section_name: string | null;
+  bucket_kind: "department_direct" | "section";
+  account_category_code: string;
+  account_category_name: string;
+  component_name: string;
+  expense_amount: string | null;
+  source_is_blank: boolean;
+  created_at: string;
+};
+
 export type RevenueTargetRow = {
   id: string;
   owner_id: string;
@@ -84,6 +135,22 @@ type RevenueImportInsert = Omit<RevenueImportRow, "id" | "created_at"> & {
   created_at?: string;
 };
 
+type ExpenseImportBatchInsert = Omit<
+  ExpenseImportBatchRow,
+  "id" | "created_at" | "updated_at" | "validated_at" | "published_at"
+> & {
+  id?: string;
+  created_at?: string;
+  updated_at?: string;
+  validated_at?: string | null;
+  published_at?: string | null;
+};
+
+type ExpenseImportInsert = Omit<ExpenseImportRow, "id" | "created_at"> & {
+  id?: number;
+  created_at?: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -96,6 +163,40 @@ export type Database = {
       revenue_import_rows: {
         Row: RevenueImportRow;
         Insert: RevenueImportInsert;
+        Update: never;
+        Relationships: [];
+      };
+      expense_import_batches: {
+        Row: ExpenseImportBatchRow;
+        Insert: ExpenseImportBatchInsert;
+        Update: Partial<ExpenseImportBatchInsert>;
+        Relationships: [];
+      };
+      expense_import_rows: {
+        Row: ExpenseImportRow;
+        Insert: ExpenseImportInsert;
+        Update: never;
+        Relationships: [];
+      };
+      active_expense_datasets: {
+        Row: { owner_id: string; report_year: number; active_batch_id: string; updated_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      op_organization_nodes: {
+        Row: {
+          node_key: string;
+          parent_key: string | null;
+          node_level: "group" | "department" | "section" | "overhead";
+          group_code: string;
+          unit_name: string | null;
+          section_name: string | null;
+          cost_center: string | null;
+          display_label: string;
+          sort_order: number;
+        };
+        Insert: never;
         Update: never;
         Relationships: [];
       };
@@ -135,6 +236,40 @@ export type Database = {
     };
     Functions: {
       publish_import_batch: { Args: { p_batch_id: string }; Returns: Json };
+      publish_expense_import_batch: { Args: { p_batch_id: string }; Returns: Json };
+      delete_unpublished_expense_import: { Args: { p_batch_id: string }; Returns: Json };
+      get_expense_available_years: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          report_year: number;
+          active_batch_id: string;
+          report_end_month: string;
+          current_month_expense: string;
+          ytd_expense: string;
+        }>;
+      };
+      get_income_expense_available_years: {
+        Args: Record<PropertyKey, never>;
+        Returns: Array<{
+          report_year: number;
+          revenue_batch_id: string | null;
+          expense_batch_id: string | null;
+          revenue_end_month: string | null;
+          expense_end_month: string | null;
+          common_end_month: string | null;
+          has_revenue: boolean;
+          has_expense: boolean;
+        }>;
+      };
+      get_income_expense_report: {
+        Args: {
+          p_year: number;
+          p_through_month?: number | null;
+          p_expense_categories?: string[];
+          p_mode?: string;
+        };
+        Returns: Json;
+      };
       get_available_years: {
         Args: Record<PropertyKey, never>;
         Returns: Array<{

@@ -6,6 +6,7 @@ import {
   ChartColumnIcon,
   ChartPieIcon,
   DatabaseBackupIcon,
+  HandCoinsIcon,
   FileTextIcon,
   FileClockIcon,
   LogOutIcon,
@@ -17,6 +18,7 @@ import {
   TablePropertiesIcon,
   TargetIcon,
   TrophyIcon,
+  ReceiptTextIcon,
   WandSparklesIcon,
   UploadCloudIcon,
   WifiIcon,
@@ -47,6 +49,8 @@ const navigation = [
   { href: "/organization-overview", label: "ภาพรวมสายงาน ป.", icon: ChartPieIcon },
   { href: "/op-service-overview", label: "ภาพรวม อป. รายบริการ", icon: ChartColumnIcon },
   { href: "/op-area-overview", label: "ภาพรวม อป. รายพื้นที่", icon: MapPinnedIcon },
+  { href: "/expense-overview", label: "ภาพรวมรายจ่าย", icon: ReceiptTextIcon },
+  { href: "/income-expense", label: "รายได้-รายจ่าย", icon: HandCoinsIcon },
   { href: "/revenue-ranking", label: "รายงาน Ranking", icon: TrophyIcon },
   { href: "/broadband-revenue", label: "รายได้ Broadband", icon: WifiIcon },
   { href: "/datacom-revenue", label: "รายได้ Datacom", icon: CableIcon },
@@ -68,6 +72,7 @@ const navigation = [
     ownerOnly: true,
   },
   { href: "/upload", label: "นำเข้าไฟล์", icon: UploadCloudIcon, ownerOnly: true },
+  { href: "/expense-upload", label: "นำเข้าไฟล์รายจ่าย", icon: ReceiptTextIcon, ownerOnly: true },
   { href: "/imports", label: "ประวัติการนำเข้า", icon: FileClockIcon, ownerOnly: true },
   { href: "/backup", label: "สำรองข้อมูล", icon: DatabaseBackupIcon, ownerOnly: true },
 ] as const;
@@ -76,6 +81,8 @@ function getPageTitle(pathname: string) {
   if (pathname.startsWith("/organization-overview")) return "ภาพรวมสายงาน ป.";
   if (pathname.startsWith("/op-service-overview")) return "ภาพรวม อป. รายบริการ";
   if (pathname.startsWith("/op-area-overview")) return "ภาพรวม อป. รายพื้นที่";
+  if (pathname.startsWith("/expense-overview")) return "ภาพรวมรายจ่าย";
+  if (pathname.startsWith("/income-expense")) return "รายได้-รายจ่าย";
   if (pathname.startsWith("/revenue-ranking")) return "รายงาน Ranking";
   if (pathname.startsWith("/broadband-revenue")) return "รายได้ Broadband";
   if (pathname.startsWith("/datacom-revenue")) return "รายได้ Datacom";
@@ -89,6 +96,7 @@ function getPageTitle(pathname: string) {
   if (pathname.startsWith("/explorer")) return "สำรวจรายได้";
   if (pathname.startsWith("/revenue-targets")) return "ตั้งเป้าหมายรายได้";
   if (pathname.startsWith("/upload")) return "นำเข้าไฟล์รายได้";
+  if (pathname.startsWith("/expense-upload")) return "นำเข้าไฟล์รายจ่าย";
   if (pathname.startsWith("/imports")) return "ประวัติการนำเข้า";
   if (pathname.startsWith("/backup")) return "สำรองข้อมูล";
   return "ภาพรวมรายได้";
