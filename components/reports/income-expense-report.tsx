@@ -21,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IncomeExpenseExportButton } from "@/components/reports/income-expense-export-button";
 import {
   Card,
   CardAction,
@@ -61,19 +62,21 @@ import {
   formatThaiMonthShort,
 } from "@/lib/revenue/reporting-period";
 import { cn } from "@/lib/utils";
+import {
+  incomeExpenseMoneyUnitLabel,
+  incomeExpenseMoneyValue,
+  parseIncomeExpenseMoneyUnit,
+  type IncomeExpenseMoneyUnit,
+} from "@/lib/expenses/reporting";
 
 const chartConfig = {
   revenue: { label: "รายได้", color: "var(--chart-2)" },
   expense: { label: "รายจ่าย", color: "var(--chart-4)" },
-  net: { label: "กำไรสุทธิ", color: "var(--chart-1)" },
+  net: { label: "EBT (กำไรก่อนหักภาษีเงินได้)", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
-function toMillion(value: string | null): number | null {
-  return value === null ? null : Number(value) / 1_000_000;
-}
-
-function displayMillion(value: string | null): string {
-  const number = toMillion(value);
+function displayMoney(value: string | null, moneyUnit: IncomeExpenseMoneyUnit): string {
+  const number = incomeExpenseMoneyValue(value, moneyUnit);
   return number === null ? "—" : formatMoney(number);
 }
 
@@ -88,12 +91,14 @@ function MetricCard({
   title,
   description,
   value,
+  suffix,
   icon: Icon,
   tone,
 }: {
   title: string;
   description: string;
   value: string;
+  suffix?: string;
   icon: LucideIcon;
   tone?: "positive" | "negative";
 }) {
@@ -115,7 +120,9 @@ function MetricCard({
           )}
         >
           {value}
-          <span className="ml-1 text-xs font-normal text-muted-foreground">ล้านบาท</span>
+          {suffix ? (
+            <span className="ml-1 text-xs font-normal text-muted-foreground">{suffix}</span>
+          ) : null}
         </p>
       </CardContent>
     </Card>
@@ -149,12 +156,18 @@ function PeriodStatus({ report }: { report: IncomeExpenseReport }) {
   );
 }
 
-function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
+function MonthlyChart({
+  report,
+  moneyUnit,
+}: {
+  report: IncomeExpenseReport;
+  moneyUnit: IncomeExpenseMoneyUnit;
+}) {
   const data = report.monthly.map((item) => ({
     month: formatThaiMonthShort(Number(item.periodMonth.slice(5, 7))),
-    revenue: toMillion(item.revenueBaht),
-    expense: toMillion(item.expenseBaht),
-    net: toMillion(item.netBaht),
+    revenue: incomeExpenseMoneyValue(item.revenueBaht, moneyUnit),
+    expense: incomeExpenseMoneyValue(item.expenseBaht, moneyUnit),
+    net: incomeExpenseMoneyValue(item.netBaht, moneyUnit),
   }));
 
   return (
@@ -162,10 +175,12 @@ function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
       <CardHeader>
         <CardTitle>
           {report.mode === "combined"
-            ? "แนวโน้มรายได้ รายจ่าย และกำไรสุทธิ"
+            ? "แนวโน้มรายได้ รายจ่าย และ EBT (กำไรก่อนหักภาษีเงินได้)"
             : "แนวโน้มรายจ่ายรายเดือน"}
         </CardTitle>
-        <CardDescription>หน่วย: ล้านบาท · มกราคมถึงเดือนที่เลือก</CardDescription>
+        <CardDescription>
+          หน่วย: {incomeExpenseMoneyUnitLabel(moneyUnit)} · มกราคมถึงเดือนที่เลือก
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -193,13 +208,19 @@ function MonthlyChart({ report }: { report: IncomeExpenseReport }) {
   );
 }
 
-function OrganizationChart({ report }: { report: IncomeExpenseReport }) {
+function OrganizationChart({
+  report,
+  moneyUnit,
+}: {
+  report: IncomeExpenseReport;
+  moneyUnit: IncomeExpenseMoneyUnit;
+}) {
   const data = report.rows
     .filter((row) => row.level === "department")
     .map((row) => ({
       label: row.label,
-      revenue: toMillion(row.revenueBaht),
-      expense: toMillion(row.expenseBaht),
+      revenue: incomeExpenseMoneyValue(row.revenueBaht, moneyUnit),
+      expense: incomeExpenseMoneyValue(row.expenseBaht, moneyUnit),
     }));
 
   return (
@@ -208,6 +229,7 @@ function OrganizationChart({ report }: { report: IncomeExpenseReport }) {
         <CardTitle>เปรียบเทียบระดับฝ่าย</CardTitle>
         <CardDescription>
           {report.mode === "combined" ? "รายได้เทียบรายจ่ายสะสม" : "รายจ่ายสะสมของ อป.1 และ อป.2"}
+          {` · หน่วย: ${incomeExpenseMoneyUnitLabel(moneyUnit)}`}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -233,14 +255,21 @@ function OrganizationChart({ report }: { report: IncomeExpenseReport }) {
   );
 }
 
-function ReportTable({ report }: { report: IncomeExpenseReport }) {
+function ReportTable({
+  report,
+  moneyUnit,
+}: {
+  report: IncomeExpenseReport;
+  moneyUnit: IncomeExpenseMoneyUnit;
+}) {
   const [expanded, setExpanded] = useState(false);
   return (
     <Card className={cn(expanded && "fixed inset-3 z-50 overflow-hidden bg-background shadow-2xl")}>
       <CardHeader>
         <CardTitle>รายละเอียดตามโครงสร้าง อป.</CardTitle>
         <CardDescription>
-          ระดับกลุ่ม ฝ่าย ค่าใช้จ่ายตรงฝ่าย และส่วนงาน · หน่วย: ล้านบาท
+          ระดับกลุ่ม ฝ่าย ค่าใช้จ่ายตรงฝ่าย และส่วนงาน · หน่วย:{" "}
+          {incomeExpenseMoneyUnitLabel(moneyUnit)}
         </CardDescription>
         <CardAction>
           <Button
@@ -268,7 +297,7 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                 <TableHead className="text-right">EBITDA</TableHead>
               ) : null}
               {report.mode === "combined" ? (
-                <TableHead className="text-right">กำไรสุทธิ</TableHead>
+                <TableHead className="text-right">EBT (กำไรก่อนหักภาษีเงินได้)</TableHead>
               ) : null}
             </TableRow>
           </TableHeader>
@@ -305,11 +334,11 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                   </TableCell>
                   {report.mode === "combined" ? (
                     <TableCell className="text-right font-mono tabular-nums">
-                      {displayMillion(row.revenueBaht)}
+                      {displayMoney(row.revenueBaht, moneyUnit)}
                     </TableCell>
                   ) : null}
                   <TableCell className="text-right font-mono tabular-nums">
-                    {displayMillion(row.expenseBaht)}
+                    {displayMoney(row.expenseBaht, moneyUnit)}
                   </TableCell>
                   {report.mode === "combined" ? (
                     <TableCell
@@ -320,7 +349,7 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                       )}
                     >
                       {ebitda > 0 ? "+" : ""}
-                      {displayMillion(row.ebitdaBaht)}
+                      {displayMoney(row.ebitdaBaht, moneyUnit)}
                     </TableCell>
                   ) : null}
                   {report.mode === "combined" ? (
@@ -332,7 +361,7 @@ function ReportTable({ report }: { report: IncomeExpenseReport }) {
                       )}
                     >
                       {net > 0 ? "+" : ""}
-                      {displayMillion(row.netBaht)}
+                      {displayMoney(row.netBaht, moneyUnit)}
                     </TableCell>
                   ) : null}
                 </TableRow>
@@ -373,6 +402,7 @@ export function IncomeExpenseReportView({
   const category = searchParams.get("category") ?? "all";
   const categories = category === "all" ? [] : [category];
   const excludeMsp = searchParams.get("excludeMsp") !== "false";
+  const moneyUnit = parseIncomeExpenseMoneyUnit(searchParams.get("unit"));
   const excludeMspCheckboxId = `exclude-msp-${mode}`;
 
   const query = useQuery({
@@ -412,6 +442,13 @@ export function IncomeExpenseReportView({
     router.replace(`${pathname}?${params}`, { scroll: false });
   }
 
+  function updateMoneyUnit(value: IncomeExpenseMoneyUnit) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === "million") params.delete("unit");
+    else params.set("unit", value);
+    router.replace(`${pathname}?${params}`, { scroll: false });
+  }
+
   if (!selectedYear) {
     return (
       <Alert>
@@ -443,7 +480,7 @@ export function IncomeExpenseReportView({
           </p>
         </div>
         <div className="grid gap-3">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <label className="grid gap-1 text-xs text-muted-foreground">
               ปี
               <NativeSelect
@@ -484,21 +521,38 @@ export function IncomeExpenseReportView({
                 ))}
               </NativeSelect>
             </label>
-          </div>
-          <div className="flex items-start gap-3 rounded-lg border bg-card px-3 py-2.5">
-            <Checkbox
-              id={excludeMspCheckboxId}
-              checked={excludeMsp}
-              onCheckedChange={updateExcludeMsp}
-              aria-label="ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP"
-              className="mt-0.5"
-            />
-            <label className="cursor-pointer" htmlFor={excludeMspCheckboxId}>
-              <span className="block text-sm font-medium">ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP</span>
-              <span className="block text-xs text-muted-foreground">
-                มีผลกับยอดรวม กราฟ และตารางทั้งหมด
-              </span>
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              หน่วยเงิน
+              <NativeSelect
+                value={moneyUnit}
+                onChange={(event) =>
+                  updateMoneyUnit(parseIncomeExpenseMoneyUnit(event.target.value))
+                }
+              >
+                <NativeSelectOption value="million">ล้านบาท</NativeSelectOption>
+                <NativeSelectOption value="baht">บาท</NativeSelectOption>
+              </NativeSelect>
             </label>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+            <div className="flex flex-1 items-start gap-3 rounded-lg border bg-card px-3 py-2.5">
+              <Checkbox
+                id={excludeMspCheckboxId}
+                checked={excludeMsp}
+                onCheckedChange={updateExcludeMsp}
+                aria-label="ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP"
+                className="mt-0.5"
+              />
+              <label className="cursor-pointer" htmlFor={excludeMspCheckboxId}>
+                <span className="block text-sm font-medium">
+                  ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  มีผลกับยอดรวม กราฟ และตารางทั้งหมด
+                </span>
+              </label>
+            </div>
+            <IncomeExpenseExportButton report={report ?? null} moneyUnit={moneyUnit} />
           </div>
         </div>
       </div>
@@ -528,21 +582,24 @@ export function IncomeExpenseReportView({
               <MetricCard
                 title="รายได้สะสม"
                 description="ถึงเดือนที่ใช้เปรียบเทียบ"
-                value={displayMillion(report.totals.revenueBaht)}
+                value={displayMoney(report.totals.revenueBaht, moneyUnit)}
+                suffix={incomeExpenseMoneyUnitLabel(moneyUnit)}
                 icon={CircleDollarSignIcon}
               />
             ) : null}
             <MetricCard
               title="รายจ่ายสะสม"
               description="ก่อนปันส่วน"
-              value={displayMillion(report.totals.expenseBaht)}
+              value={displayMoney(report.totals.expenseBaht, moneyUnit)}
+              suffix={incomeExpenseMoneyUnitLabel(moneyUnit)}
               icon={WalletCardsIcon}
             />
             {mode === "combined" ? (
               <MetricCard
-                title="กำไรสุทธิ"
-                description="รายได้หักรายจ่าย"
-                value={displayMillion(report.totals.netBaht)}
+                title="EBT (กำไรก่อนหักภาษีเงินได้)"
+                description="รายได้หักรายจ่ายก่อนภาษีเงินได้"
+                value={displayMoney(report.totals.netBaht, moneyUnit)}
+                suffix={incomeExpenseMoneyUnitLabel(moneyUnit)}
                 icon={net !== null && net >= 0 ? ArrowUpRightIcon : ArrowDownRightIcon}
                 tone={net === null ? undefined : net >= 0 ? "positive" : "negative"}
               />
@@ -554,7 +611,7 @@ export function IncomeExpenseReportView({
                 value={
                   report.totals.expenseToRevenuePercent === null
                     ? "—"
-                    : formatPercent(report.totals.expenseToRevenuePercent).replace("%", "")
+                    : formatPercent(report.totals.expenseToRevenuePercent)
                 }
                 icon={ScaleIcon}
               />
@@ -562,16 +619,17 @@ export function IncomeExpenseReportView({
               <MetricCard
                 title="เดือนล่าสุด"
                 description="รายจ่ายของเดือนที่เลือก"
-                value={displayMillion(report.monthly.at(-1)?.expenseBaht ?? null)}
+                value={displayMoney(report.monthly.at(-1)?.expenseBaht ?? null, moneyUnit)}
+                suffix={incomeExpenseMoneyUnitLabel(moneyUnit)}
                 icon={CalendarRangeIcon}
               />
             )}
           </div>
           <div className="grid gap-4 2xl:grid-cols-[1.45fr_1fr]">
-            <MonthlyChart report={report} />
-            <OrganizationChart report={report} />
+            <MonthlyChart report={report} moneyUnit={moneyUnit} />
+            <OrganizationChart report={report} moneyUnit={moneyUnit} />
           </div>
-          <ReportTable report={report} />
+          <ReportTable report={report} moneyUnit={moneyUnit} />
         </>
       ) : null}
     </div>
