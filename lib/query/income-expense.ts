@@ -63,6 +63,7 @@ export const incomeExpenseReportSchema = z.object({
   }),
   selectedExpenseCategories: z.array(z.string()),
   expenseBasis: z.literal("before_allocation"),
+  excludeMspLaborExpense: z.boolean(),
   categories: z.array(z.object({ code: z.string(), label: z.string() })),
   monthly: z.array(
     z.object({
@@ -91,14 +92,16 @@ export async function fetchIncomeExpenseReport(
   month: number,
   categories: string[],
   mode: IncomeExpenseMode,
+  excludeMsp = true,
   signal?: AbortSignal
 ): Promise<IncomeExpenseReport> {
   const { data, error } = await createClient()
-    .rpc("get_income_expense_report_with_ebitda", {
+    .rpc("get_income_expense_report_with_filters", {
       p_year: year,
       p_through_month: month,
       p_expense_categories: categories,
       p_mode: mode,
+      p_exclude_msp: excludeMsp,
     })
     .abortSignal(signal ?? new AbortController().signal);
 

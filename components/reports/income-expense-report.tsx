@@ -20,6 +20,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Card,
   CardAction,
@@ -371,11 +372,20 @@ export function IncomeExpenseReportView({
     requestedMonth >= 1 && requestedMonth <= (maxMonth ?? 0) ? requestedMonth : (maxMonth ?? 1);
   const category = searchParams.get("category") ?? "all";
   const categories = category === "all" ? [] : [category];
+  const excludeMsp = searchParams.get("excludeMsp") !== "false";
+  const excludeMspCheckboxId = `exclude-msp-${mode}`;
 
   const query = useQuery({
-    queryKey: ["income-expense", mode, selectedYear?.report_year, month, category],
+    queryKey: ["income-expense", mode, selectedYear?.report_year, month, category, excludeMsp],
     queryFn: ({ signal }) =>
-      fetchIncomeExpenseReport(selectedYear!.report_year, month, categories, mode, signal),
+      fetchIncomeExpenseReport(
+        selectedYear!.report_year,
+        month,
+        categories,
+        mode,
+        excludeMsp,
+        signal
+      ),
     enabled: Boolean(selectedYear),
   });
 
@@ -392,6 +402,13 @@ export function IncomeExpenseReportView({
     const params = new URLSearchParams(searchParams.toString());
     params.set(key, value);
     if (key === "year") params.delete("month");
+    router.replace(`${pathname}?${params}`, { scroll: false });
+  }
+
+  function updateExcludeMsp(checked: boolean) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (checked) params.delete("excludeMsp");
+    else params.set("excludeMsp", "false");
     router.replace(`${pathname}?${params}`, { scroll: false });
   }
 
@@ -425,47 +442,64 @@ export function IncomeExpenseReportView({
             วิเคราะห์ตรงกันทั้งปี เดือน ส่วนงาน ฝ่าย และกลุ่ม อป.
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="grid gap-1 text-xs text-muted-foreground">
-            ปี
-            <NativeSelect
-              value={String(selectedYear.report_year)}
-              onChange={(event) => update("year", event.target.value)}
-            >
-              {usableYears.map((item) => (
-                <NativeSelectOption key={item.report_year} value={String(item.report_year)}>
-                  {formatBuddhistYear(item.report_year)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-          <label className="grid gap-1 text-xs text-muted-foreground">
-            ถึงเดือน
-            <NativeSelect
-              value={String(month)}
-              onChange={(event) => update("month", event.target.value)}
-            >
-              {Array.from({ length: maxMonth ?? 1 }, (_, index) => index + 1).map((item) => (
-                <NativeSelectOption key={item} value={String(item)}>
-                  {formatThaiMonthName(selectedYear.report_year, item)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-          <label className="grid gap-1 text-xs text-muted-foreground">
-            หมวดรายจ่าย
-            <NativeSelect
-              value={category}
-              onChange={(event) => update("category", event.target.value)}
-            >
-              <NativeSelectOption value="all">ทุกหมวด</NativeSelectOption>
-              {(report?.categories ?? []).map((item) => (
-                <NativeSelectOption key={item.code} value={item.code}>
-                  {item.code} · {item.label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
+        <div className="grid gap-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              ปี
+              <NativeSelect
+                value={String(selectedYear.report_year)}
+                onChange={(event) => update("year", event.target.value)}
+              >
+                {usableYears.map((item) => (
+                  <NativeSelectOption key={item.report_year} value={String(item.report_year)}>
+                    {formatBuddhistYear(item.report_year)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              ถึงเดือน
+              <NativeSelect
+                value={String(month)}
+                onChange={(event) => update("month", event.target.value)}
+              >
+                {Array.from({ length: maxMonth ?? 1 }, (_, index) => index + 1).map((item) => (
+                  <NativeSelectOption key={item} value={String(item)}>
+                    {formatThaiMonthName(selectedYear.report_year, item)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              หมวดรายจ่าย
+              <NativeSelect
+                value={category}
+                onChange={(event) => update("category", event.target.value)}
+              >
+                <NativeSelectOption value="all">ทุกหมวด</NativeSelectOption>
+                {(report?.categories ?? []).map((item) => (
+                  <NativeSelectOption key={item.code} value={item.code}>
+                    {item.code} · {item.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+          </div>
+          <div className="flex items-start gap-3 rounded-lg border bg-card px-3 py-2.5">
+            <Checkbox
+              id={excludeMspCheckboxId}
+              checked={excludeMsp}
+              onCheckedChange={updateExcludeMsp}
+              aria-label="ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP"
+              className="mt-0.5"
+            />
+            <label className="cursor-pointer" htmlFor={excludeMspCheckboxId}>
+              <span className="block text-sm font-medium">ไม่รวมค่าใช้จ่ายตอบแทนแรงงาน - MSP</span>
+              <span className="block text-xs text-muted-foreground">
+                มีผลกับยอดรวม กราฟ และตารางทั้งหมด
+              </span>
+            </label>
+          </div>
         </div>
       </div>
 

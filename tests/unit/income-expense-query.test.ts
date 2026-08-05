@@ -32,6 +32,7 @@ describe("income-expense query", () => {
         organization: { groupCode: "อป.", groupName: "ภาคตะวันออก", label: "อป. — ภาคตะวันออก" },
         selectedExpenseCategories: ["1"],
         expenseBasis: "before_allocation",
+        excludeMspLaborExpense: true,
         categories: [{ code: "1", label: "ค่าใช้จ่ายบุคลากร" }],
         monthly: [
           {
@@ -72,14 +73,34 @@ describe("income-expense query", () => {
 
     const result = await fetchIncomeExpenseReport(2026, 6, ["1"], "combined");
 
-    expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_income_expense_report_with_ebitda", {
+    expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_income_expense_report_with_filters", {
       p_year: 2026,
       p_through_month: 6,
       p_expense_categories: ["1"],
       p_mode: "combined",
+      p_exclude_msp: true,
     });
     expect(result.periods.hasMismatch).toBe(true);
     expect(result.totals.netBaht).toBe("40.00");
+  });
+
+  it("forwards the choice to include MSP labor expense", async () => {
+    supabaseMocks.abortSignal.mockResolvedValue({
+      error: { message: "stop after checking RPC arguments" },
+      data: null,
+    });
+
+    await expect(fetchIncomeExpenseReport(2026, 6, [], "expense", false)).rejects.toThrow(
+      "stop after checking RPC arguments"
+    );
+
+    expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_income_expense_report_with_filters", {
+      p_year: 2026,
+      p_through_month: 6,
+      p_expense_categories: [],
+      p_mode: "expense",
+      p_exclude_msp: false,
+    });
   });
 
   it("extracts a valid month and rejects invalid values", () => {
