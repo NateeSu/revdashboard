@@ -1,6 +1,6 @@
 begin;
 
-select plan(34);
+select plan(38);
 
 select has_table('public', 'import_batches', 'import_batches exists');
 select has_table('public', 'revenue_import_rows', 'revenue_import_rows exists');
@@ -13,6 +13,32 @@ select has_table('public', 'expense_import_rows', 'expense_import_rows exists');
 select has_table('public', 'active_expense_datasets', 'active expense pointer exists');
 select has_table('public', 'op_organization_nodes', 'expense organization nodes exist');
 select has_view('public', 'current_revenue_rows', 'current revenue view exists');
+select ok(
+  (select c.relrowsecurity
+   from pg_catalog.pg_class c
+   join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'organization_groups'),
+  'organization groups has RLS enabled'
+);
+select policies_are(
+  'public',
+  'organization_groups',
+  array['organization_groups_select_authenticated'],
+  'organization groups is read-only to authenticated clients'
+);
+select ok(
+  (select c.relrowsecurity
+   from pg_catalog.pg_class c
+   join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'organization_group_units'),
+  'organization group units has RLS enabled'
+);
+select policies_are(
+  'public',
+  'organization_group_units',
+  array['organization_group_units_select_authenticated'],
+  'organization group units is read-only to authenticated clients'
+);
 select policies_are('public', 'import_batches', array[
   'import_batches_select_permitted',
   'import_batches_insert_own',
