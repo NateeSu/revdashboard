@@ -660,6 +660,7 @@ function RevenueComparisonTable({ report }: { report: OpServiceOverview }) {
 }
 
 export function OpServiceOverviewContent({ report }: { report: OpServiceOverview }) {
+  const isUnit = report.organization.groupCode !== "อป.";
   const currentMonth = formatThaiMonthName(report.reportYear, report.throughMonth);
 
   return (
@@ -692,7 +693,11 @@ export function OpServiceOverviewContent({ report }: { report: OpServiceOverview
           description={formatBuddhistYear(report.reportYear)}
           value={formatMillionBaht(report.totals.annualTargetBaht)}
           icon={TargetIcon}
-          footer={`${report.totals.configuredTargetCount}/${report.totals.requiredTargetCount} กลุ่มธุรกิจมีเป้าหมาย`}
+          footer={
+            isUnit
+              ? `เป้าหมายรวมทุกบริการของ ${report.organization.groupCode}`
+              : `${report.totals.configuredTargetCount}/${report.totals.requiredTargetCount} กลุ่มธุรกิจมีเป้าหมาย`
+          }
         />
         <MetricCard
           title="เป้าหมายถึงเดือนล่าสุด"
@@ -723,8 +728,10 @@ export function OpServiceOverviewContent({ report }: { report: OpServiceOverview
           <AlertTitle>เป้าหมายกลุ่มธุรกิจยังไม่ครบ</AlertTitle>
           <AlertDescription>
             พบเป้าหมาย {report.totals.configuredTargetCount} จาก {report.totals.requiredTargetCount}{" "}
-            กลุ่มธุรกิจ ยอดรวมเป้าหมายจะแสดงเฉพาะรายการที่กำหนดไว้
-            และรายการที่ยังไม่กำหนดไม่ถูกนับเป็นศูนย์
+            กลุ่มธุรกิจ{" "}
+            {isUnit
+              ? "รายการที่ยังไม่ได้ตั้งเป้าหมายจะเว้นว่างไว้ โดยไม่กระทบเป้าหมายรวมของฝ่าย"
+              : "ยอดรวมเป้าหมายจะแสดงเฉพาะรายการที่กำหนดไว้"}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -738,7 +745,9 @@ export function OpServiceOverviewContent({ report }: { report: OpServiceOverview
         <AlertDescription>
           เป้าหมายถึงเดือนล่าสุด = เป้าหมายทั้งปี × {report.throughMonth} ÷ 12 หรือ{" "}
           {report.targetPacePercent}% ของเป้าหมายทั้งปี
-          ส่วนยอดรวมจะนับเฉพาะกลุ่มธุรกิจเพื่อไม่ให้ซ้ำกับรายละเอียดกลุ่มบริการ
+          {isUnit
+            ? "ยอดรวมใช้เป้าหมายทุกบริการที่ตั้งไว้สำหรับฝ่ายโดยตรง"
+            : "ส่วนยอดรวมจะนับเฉพาะกลุ่มธุรกิจเพื่อไม่ให้ซ้ำกับรายละเอียดกลุ่มบริการ"}
         </AlertDescription>
       </Alert>
     </div>
