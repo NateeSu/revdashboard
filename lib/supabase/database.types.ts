@@ -361,7 +361,7 @@ export type Database = {
         Returns: Json;
       };
       get_op_service_overview_report: {
-        Args: { p_year: number };
+        Args: { p_scope?: string; p_year: number };
         Returns: Json;
       };
       get_op_area_overview_report: {
