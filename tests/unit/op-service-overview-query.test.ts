@@ -18,7 +18,7 @@ describe("fetchOpServiceOverview", () => {
     supabaseMocks.rpc.mockReturnValue({ abortSignal: supabaseMocks.abortSignal });
   });
 
-  it("parses the fixed OP service hierarchy and sparse targets", async () => {
+  it.each(["อป.", "อป.1", "อป.2"] as const)("loads targets for %s", async (scope) => {
     supabaseMocks.abortSignal.mockResolvedValue({
       data: {
         reportYear: 2026,
@@ -27,9 +27,9 @@ describe("fetchOpServiceOverview", () => {
         hasPreviousYear: true,
         hasComparablePreviousYear: true,
         organization: {
-          groupCode: "อป.",
+          groupCode: scope,
           groupName: "ภาคตะวันออก",
-          label: "อป. — ภาคตะวันออก",
+          label: scope + " — ภาคตะวันออก",
         },
         targetPacePercent: "50.00",
         rows: [
@@ -90,12 +90,13 @@ describe("fetchOpServiceOverview", () => {
       error: null,
     });
 
-    const result = await fetchOpServiceOverview(2026);
+    const result = await fetchOpServiceOverview(2026, undefined, scope);
 
     expect(supabaseMocks.rpc).toHaveBeenCalledWith("get_op_service_overview_report", {
       p_year: 2026,
+      ...(scope === "อป." ? {} : { p_scope: scope }),
     });
-    expect(result.organization.groupCode).toBe("อป.");
+    expect(result.organization.groupCode).toBe(scope);
     expect(result.targetPacePercent).toBe("50.00");
     expect(result.rows[1].annualTargetBaht).toBeNull();
     expect(result.totals.hasAllBusinessGroupTargets).toBe(false);

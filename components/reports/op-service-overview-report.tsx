@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/table";
 import {
   fetchOpServiceOverview,
+  opScopes,
   type OpServiceOverview,
   type OpServiceOverviewRow,
 } from "@/lib/query/op-service-overview";
@@ -758,9 +759,16 @@ export function OpServiceOverviewReport({
   const year = availableYears.some((item) => item.report_year === requestedYear)
     ? requestedYear
     : initialYear;
+  const scope = opScopes.find((code) => code === searchParams.get("scope")) ?? "อป.";
+  function updateFilters(nextYear: string, nextScope: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("year", nextYear);
+    params.set("scope", nextScope);
+    router.replace(pathname + "?" + params.toString(), { scroll: false });
+  }
   const report = useQuery({
-    queryKey: ["op-service-overview", year],
-    queryFn: ({ signal }) => fetchOpServiceOverview(year, signal),
+    queryKey: ["op-service-overview", year, scope],
+    queryFn: ({ signal }) => fetchOpServiceOverview(year, signal, scope),
   });
 
   return (
@@ -768,27 +776,32 @@ export function OpServiceOverviewReport({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            ภาพรวม อป. รายบริการ
+            ภาพรวม {scope} รายบริการ
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            เปรียบเทียบรายได้สะสมของ อป. กับช่วงเดียวกันปีก่อน เป้าหมายทั้งปี
+            เปรียบเทียบรายได้สะสมของ {scope} กับช่วงเดียวกันปีก่อน เป้าหมายทั้งปี
             และเป้าหมายที่ควรทำได้ถึงเดือนล่าสุด
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">ขอบเขตองค์กร</span>
-            <Badge variant="outline" className="h-8 px-3">
-              อป. — ภาคตะวันออก
-            </Badge>
-          </div>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            หน่วยงาน
+            <NativeSelect
+              value={scope}
+              onChange={(event) => updateFilters(String(year), event.target.value)}
+            >
+              {opScopes.map((code) => (
+                <NativeSelectOption key={code} value={code}>
+                  {code === "อป." ? "อป. — ภาคตะวันออก" : code}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </label>
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             ปีรายงาน
             <NativeSelect
               value={String(year)}
-              onChange={(event) =>
-                router.replace(`${pathname}?year=${event.target.value}`, { scroll: false })
-              }
+              onChange={(event) => updateFilters(event.target.value, scope)}
             >
               {availableYears.map((item) => (
                 <NativeSelectOption key={item.report_year} value={item.report_year}>

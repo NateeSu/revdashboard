@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/client";
 
+export const opScopes = ["อป.", "อป.1", "อป.2"] as const;
+
 const nullableMoneySchema = z.string().nullable();
 
 const comparisonMetricsSchema = z.object({
@@ -34,7 +36,7 @@ const opServiceOverviewSchema = z.object({
   hasPreviousYear: z.boolean(),
   hasComparablePreviousYear: z.boolean(),
   organization: z.object({
-    groupCode: z.literal("อป."),
+    groupCode: z.enum(opScopes),
     groupName: z.string(),
     label: z.string(),
   }),
@@ -52,10 +54,14 @@ export type OpServiceOverview = z.infer<typeof opServiceOverviewSchema>;
 
 export async function fetchOpServiceOverview(
   year: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  scope: (typeof opScopes)[number] = "อป."
 ): Promise<OpServiceOverview> {
   const { data, error } = await createClient()
-    .rpc("get_op_service_overview_report", { p_year: year })
+    .rpc("get_op_service_overview_report", {
+      p_year: year,
+      ...(scope === "อป." ? {} : { p_scope: scope }),
+    })
     .abortSignal(signal ?? new AbortController().signal);
 
   if (error) throw new Error(error.message);
