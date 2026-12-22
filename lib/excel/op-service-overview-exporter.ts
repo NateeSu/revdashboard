@@ -44,9 +44,10 @@ export async function buildOpServiceOverviewWorkbook(input: OpServiceOverviewExp
   workbook.creator = "Revenue Dashboard";
   workbook.created = exportedAt;
   workbook.modified = exportedAt;
-  workbook.subject = `ภาพรวม อป. รายบริการ ${formatBuddhistYear(report.reportYear)}`;
+  const reportTitle = `ภาพรวม ${report.organization.groupCode} รายบริการ`;
+  workbook.subject = `${reportTitle} ${formatBuddhistYear(report.reportYear)}`;
 
-  const sheet = workbook.addWorksheet("ภาพรวม อป. รายบริการ", {
+  const sheet = workbook.addWorksheet(reportTitle, {
     properties: { defaultRowHeight: 20 },
     pageSetup: {
       orientation: "landscape",
@@ -60,7 +61,7 @@ export async function buildOpServiceOverviewWorkbook(input: OpServiceOverviewExp
 
   sheet.mergeCells("A1:J1");
   const title = sheet.getCell("A1");
-  title.value = "ภาพรวม อป. รายบริการ";
+  title.value = reportTitle;
   title.font = { name: "Aptos Display", size: 18, bold: true, color: { argb: "FFFFFFFF" } };
   title.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF222D32" } };
   title.alignment = { vertical: "middle", horizontal: "left" };
@@ -202,7 +203,7 @@ export async function buildOpServiceOverviewWorkbook(input: OpServiceOverviewExp
     to: { row: totalRowNumber - 1, column: 10 },
   };
   sheet.pageSetup.printArea = `A1:J${totalRowNumber}`;
-  sheet.headerFooter.oddFooter = `ภาพรวม อป. รายบริการ ${formatBuddhistYear(report.reportYear)} · หน้า &P / &N`;
+  sheet.headerFooter.oddFooter = `${reportTitle} ${formatBuddhistYear(report.reportYear)} · หน้า &P / &N`;
 
   return workbook;
 }
@@ -214,7 +215,7 @@ export async function downloadOpServiceOverviewWorkbook(input: OpServiceOverview
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
-  const filename = `ภาพรวม_อป_รายบริการ_พศ${input.report.reportYear + 543}_ถึงเดือน${String(input.report.throughMonth).padStart(2, "0")}_${exportTimestamp(exportedAt)}.xlsx`;
+  const filename = `ภาพรวม_${input.report.organization.groupCode.replace(".", "")}_รายบริการ_พศ${input.report.reportYear + 543}_ถึงเดือน${String(input.report.throughMonth).padStart(2, "0")}_${exportTimestamp(exportedAt)}.xlsx`;
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
