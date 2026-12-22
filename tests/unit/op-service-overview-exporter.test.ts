@@ -91,6 +91,29 @@ const report: OpServiceOverview = {
 };
 
 describe("OP service overview Excel export", () => {
+  it.each(["อป.1", "อป.2"] as const)(
+    "keeps %s totals independent of sparse targets",
+    async (groupCode) => {
+      const workbook = await buildOpServiceOverviewWorkbook({
+        report: {
+          ...report,
+          organization: { ...report.organization, groupCode },
+          totals: {
+            ...report.totals,
+            annualTargetBaht: "20000000",
+            expectedTargetBaht: "10000000",
+            expectedTargetVarianceBaht: "-6870000",
+          },
+        },
+      });
+      const sheet = workbook.worksheets[0];
+      expect(sheet.getCell("F12").value).toBe(20);
+      expect(sheet.getCell("G12").value).toBe(10);
+      expect(sheet.getCell("J12").value).toBe(-6.87);
+    },
+    15_000
+  );
+
   it("exports hierarchy, sparse targets and totals without double-counting service rows", async () => {
     const workbook = await buildOpServiceOverviewWorkbook({
       report,

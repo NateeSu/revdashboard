@@ -173,6 +173,7 @@ export async function buildOpServiceOverviewWorkbook(input: OpServiceOverviewExp
     percentage(report.totals.expectedTargetPercent),
     millionBaht(report.totals.expectedTargetVarianceBaht),
   ];
+  const sumColumns = report.organization.groupCode === "อป." ? [2, 3, 4, 6, 7, 10] : [2, 3, 4];
   totalValues.forEach((value, index) => {
     const column = index + 2;
     const cell = totalRow.getCell(column);
@@ -181,7 +182,7 @@ export async function buildOpServiceOverviewWorkbook(input: OpServiceOverviewExp
     );
     if (value === null) {
       cell.value = null;
-    } else if ([2, 3, 4, 6, 7, 10].includes(column) && formulaRows.length) {
+    } else if (sumColumns.includes(column) && formulaRows.length) {
       cell.value = { formula: `SUM(${formulaRows.join(",")})`, result: value };
     } else {
       cell.value = value;
